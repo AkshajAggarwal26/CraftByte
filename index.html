@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CraftByte</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  :root{--gold:#c9a84c;--gold-light:#e8c97a;--gold-dark:#9c7a2e;--bg:#0a0a0a;--bg2:#111111;--bg3:#181818;--bg4:#222222;--text:#f0ede8;--muted:#888880;--border:rgba(201,168,76,0.15);--border2:rgba(201,168,76,0.3);--radius:12px;--font-display:'Playfair Display',Georgia,serif;--font-body:'DM Sans',sans-serif;}
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:var(--font-body);background:var(--bg);color:var(--text);font-size:15px;line-height:1.6;min-height:100vh;}
+  a{text-decoration:none;color:inherit;}
+  .page{display:none;}.page.active{display:block;}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+  .modal-overlay.active{display:flex;}
+  .modal{background:var(--bg3);border:1px solid var(--border2);border-radius:16px;padding:2.5rem;width:90%;max-width:420px;position:relative;animation:fadeUp 0.3s ease;max-height:90vh;overflow-y:auto;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px);}to{opacity:1;transform:translateY(0);}}
+  .modal-close{position:absolute;top:1rem;right:1.2rem;background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1;transition:color 0.2s;}
+  .modal-close:hover{color:var(--text);}
+  .modal h2{font-family:var(--font-display);font-size:1.6rem;margin-bottom:0.3rem;color:var(--gold-light);}
+  .modal p.subtitle{color:var(--muted);font-size:13px;margin-bottom:1.8rem;}
+  .form-group{margin-bottom:1rem;}
+  .form-group label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;letter-spacing:0.05em;text-transform:uppercase;}
+  .form-group input{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:0.7rem 1rem;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;transition:border-color 0.2s;}
+  .form-group input:focus{border-color:var(--gold);}
+  .form-error{font-size:11px;color:#e04a4a;margin-top:4px;display:none;}
+  .btn-gold{width:100%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border:none;border-radius:8px;padding:0.8rem;color:#0a0a0a;font-family:var(--font-body);font-size:14px;font-weight:500;cursor:pointer;letter-spacing:0.04em;transition:opacity 0.2s,transform 0.15s;margin-top:0.5rem;}
+  .btn-gold:hover{opacity:0.9;transform:translateY(-1px);}
+  .modal-alt{text-align:center;font-size:13px;color:var(--muted);margin-top:1.2rem;}
+  .modal-alt span{color:var(--gold);cursor:pointer;}
+  nav{position:sticky;top:0;z-index:100;background:rgba(10,10,10,0.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 2rem;height:64px;display:flex;align-items:center;justify-content:space-between;}
+  .nav-logo{font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--gold-light);cursor:pointer;}
+  .nav-logo span{color:var(--muted);font-weight:400;}
+  .nav-links{display:flex;gap:2rem;list-style:none;font-size:14px;}
+  .nav-links a{color:var(--muted);transition:color 0.2s;cursor:pointer;}
+  .nav-links a:hover{color:var(--text);}
+  .nav-actions{display:flex;align-items:center;gap:0.8rem;}
+  .search-bar{display:flex;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:0.4rem 0.9rem;gap:0.5rem;transition:border-color 0.2s;}
+  .search-bar:focus-within{border-color:var(--gold);}
+  .search-bar input{background:none;border:none;outline:none;color:var(--text);font-family:var(--font-body);font-size:13px;width:160px;}
+  .search-bar input::placeholder{color:var(--muted);}
+  .nav-btn{background:none;border:1px solid var(--border2);border-radius:8px;padding:0.45rem 1rem;color:var(--text);font-family:var(--font-body);font-size:13px;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+  .nav-btn:hover{background:var(--bg4);}
+  .nav-btn.gold{background:linear-gradient(135deg,var(--gold),var(--gold-dark));border-color:transparent;color:#0a0a0a;font-weight:500;}
+  .cart-btn{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:0.5rem 0.7rem;cursor:pointer;color:var(--text);transition:border-color 0.2s;display:flex;align-items:center;gap:6px;font-size:13px;font-family:var(--font-body);}
+  .cart-btn:hover{border-color:var(--gold);}
+  .cart-count{background:var(--gold);color:#0a0a0a;border-radius:999px;font-size:10px;font-weight:700;padding:1px 6px;min-width:18px;text-align:center;}
+  .avatar-btn{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#0a0a0a;font-family:var(--font-body);}
+  .hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:4px;}
+  .hamburger span{display:block;width:22px;height:2px;background:var(--text);border-radius:2px;transition:all 0.3s;}
+  .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .hamburger.open span:nth-child(2){opacity:0;}
+  .hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+  .mobile-search-bar{display:none;background:var(--bg2);border-bottom:1px solid var(--border);padding:0.6rem 1rem;}
+  .mobile-search-inner{display:flex;align-items:center;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:0.5rem 0.9rem;gap:0.5rem;}
+  .mobile-search-inner input{background:none;border:none;outline:none;color:var(--text);font-family:var(--font-body);font-size:14px;width:100%;}
+  .mobile-search-inner input::placeholder{color:var(--muted);}
+  .mobile-search-clear{background:none;border:none;color:var(--muted);font-size:16px;cursor:pointer;padding:0;line-height:1;}
+  .mobile-menu{display:none;position:fixed;top:64px;left:0;right:0;background:var(--bg2);border-bottom:1px solid var(--border);z-index:99;padding:1rem;flex-direction:column;gap:0.5rem;}
+  .mobile-menu.open{display:flex;}
+  .mobile-menu a{color:var(--muted);font-size:15px;padding:0.7rem 1rem;border-radius:8px;cursor:pointer;transition:all 0.2s;}
+  .mobile-menu a:hover{background:var(--bg3);color:var(--text);}
+  .mobile-menu-divider{border:none;border-top:1px solid var(--border);margin:0.3rem 0;}
+  .mobile-menu-auth{display:flex;gap:0.6rem;padding:0.5rem 0;}
+  .bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:rgba(10,10,10,0.97);border-top:1px solid var(--border);z-index:100;height:60px;backdrop-filter:blur(12px);}
+  .bottom-nav-inner{display:flex;height:100%;}
+  .bnav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:none;color:var(--muted);font-family:var(--font-body);font-size:10px;cursor:pointer;transition:color 0.2s;position:relative;}
+  .bnav-btn.active,.bnav-btn:hover{color:var(--gold-light);}
+  .bnav-icon{font-size:18px;line-height:1;}
+  .bnav-count{position:absolute;top:8px;right:calc(50% - 18px);background:var(--gold);color:#0a0a0a;border-radius:999px;font-size:9px;font-weight:700;padding:1px 5px;min-width:16px;text-align:center;}
+  .hero{min-height:88vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:4rem 2rem;position:relative;overflow:hidden;}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 60% at 50% 30%,rgba(201,168,76,0.07) 0%,transparent 70%),radial-gradient(ellipse 40% 30% at 20% 80%,rgba(201,168,76,0.04) 0%,transparent 60%);}
+  .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,168,76,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,0.04) 1px,transparent 1px);background-size:60px 60px;}
+  .hero-content{position:relative;z-index:1;max-width:800px;}
+  .hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(201,168,76,0.1);border:1px solid var(--border2);border-radius:999px;padding:0.35rem 1rem;font-size:12px;color:var(--gold-light);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:1.8rem;}
+  .hero h1{font-family:var(--font-display);font-size:clamp(2.8rem,7vw,5.5rem);font-weight:700;line-height:1.1;margin-bottom:1.2rem;color:var(--text);}
+  .hero h1 em{font-style:italic;background:linear-gradient(135deg,var(--gold-light),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+  .hero p{font-size:1.1rem;color:var(--muted);max-width:500px;margin:0 auto 2.5rem;line-height:1.7;}
+  .hero-cta{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;}
+  .btn-primary{background:linear-gradient(135deg,var(--gold),var(--gold-dark));border:none;border-radius:10px;padding:0.85rem 2rem;color:#0a0a0a;font-family:var(--font-body);font-size:14px;font-weight:500;cursor:pointer;letter-spacing:0.04em;transition:opacity 0.2s,transform 0.15s;}
+  .btn-primary:hover{opacity:0.9;transform:translateY(-2px);}
+  .hero-stats{display:flex;gap:3rem;justify-content:center;margin-top:4rem;padding-top:2rem;border-top:1px solid var(--border);}
+  .stat{text-align:center;}
+  .stat-number{font-family:var(--font-display);font-size:2rem;font-weight:700;color:var(--gold-light);}
+  .stat-label{font-size:12px;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;margin-top:2px;}
+  section{padding:5rem 2rem;}
+  .container{max-width:1200px;margin:0 auto;}
+  .section-header{text-align:center;margin-bottom:3rem;}
+  .section-label{font-size:11px;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:0.8rem;}
+  .section-title{font-family:var(--font-display);font-size:2.2rem;font-weight:600;color:var(--text);margin-bottom:0.8rem;}
+  .section-sub{color:var(--muted);font-size:15px;max-width:480px;margin:0 auto;}
+  .filter-bar{display:flex;gap:0.6rem;flex-wrap:wrap;justify-content:center;margin-bottom:2.5rem;}
+  .filter-btn{background:var(--bg3);border:1px solid var(--border);border-radius:999px;padding:0.5rem 1.2rem;font-family:var(--font-body);font-size:13px;color:var(--muted);cursor:pointer;transition:all 0.2s;}
+  .filter-btn:hover{border-color:var(--border2);color:var(--text);}
+  .filter-btn.active{background:rgba(201,168,76,0.12);border-color:var(--gold);color:var(--gold-light);}
+  .product-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem;}
+  .product-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:border-color 0.2s,transform 0.2s;position:relative;}
+  .product-card:hover{border-color:var(--border2);transform:translateY(-4px);}
+  .product-thumb-placeholder{width:100%;aspect-ratio:4/3;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:2.5rem;position:relative;overflow:hidden;}
+  .product-thumb-placeholder::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(201,168,76,0.05),transparent);}
+  .product-badge{position:absolute;top:0.8rem;left:0.8rem;background:rgba(10,10,10,0.85);border:1px solid var(--border2);border-radius:6px;padding:3px 9px;font-size:10px;letter-spacing:0.07em;text-transform:uppercase;color:var(--gold-light);}
+  .product-info{padding:1rem 1.1rem 1.2rem;}
+  .product-category{font-size:10px;text-transform:uppercase;letter-spacing:0.08em;color:var(--gold);margin-bottom:0.3rem;}
+  .product-name{font-family:var(--font-display);font-size:1.05rem;font-weight:600;color:var(--text);margin-bottom:0.4rem;line-height:1.3;}
+  .product-desc{font-size:12.5px;color:var(--muted);line-height:1.5;margin-bottom:0.9rem;}
+  .product-footer{display:flex;align-items:center;justify-content:space-between;}
+  .product-price{font-family:var(--font-display);font-size:1.15rem;font-weight:600;color:var(--gold-light);}
+  .add-to-cart{background:rgba(201,168,76,0.1);border:1px solid var(--border2);border-radius:7px;padding:0.45rem 0.9rem;font-family:var(--font-body);font-size:12px;color:var(--gold-light);cursor:pointer;transition:all 0.2s;font-weight:500;}
+  .add-to-cart:hover{background:rgba(201,168,76,0.2);}
+  .features{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:3rem 2rem;}
+  .features-grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:2rem;text-align:center;}
+  .feature-icon{font-size:2rem;margin-bottom:0.8rem;display:block;}
+  .feature-title{font-weight:500;font-size:14px;margin-bottom:0.3rem;}
+  .feature-desc{font-size:12.5px;color:var(--muted);}
+  .cart-page{min-height:80vh;padding:3rem 2rem;}
+  .cart-page-inner{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1fr 360px;gap:2rem;align-items:start;}
+  .cart-page-header{max-width:1100px;margin:0 auto 2rem;}
+  .cart-page-title{font-family:var(--font-display);font-size:2rem;font-weight:600;color:var(--gold-light);margin-bottom:0.3rem;}
+  .cart-page-sub{color:var(--muted);font-size:13px;}
+  .back-btn{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;cursor:pointer;margin-bottom:1.2rem;transition:color 0.2s;background:none;border:none;font-family:var(--font-body);padding:0;}
+  .back-btn:hover{color:var(--gold-light);}
+  .cart-items-list{display:flex;flex-direction:column;gap:1rem;}
+  .cart-row{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;display:flex;align-items:center;gap:1rem;}
+  .cart-row-icon{width:60px;height:60px;background:var(--bg3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
+  .cart-row-info{flex:1;min-width:0;}
+  .cart-row-name{font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--text);margin-bottom:3px;}
+  .cart-row-cat{font-size:11px;text-transform:uppercase;letter-spacing:0.07em;color:var(--gold);}
+  .cart-row-right{display:flex;align-items:center;gap:1rem;flex-shrink:0;}
+  .qty-control{display:flex;align-items:center;border:1px solid var(--border2);border-radius:8px;overflow:hidden;}
+  .qty-btn{background:var(--bg3);border:none;color:var(--gold-light);font-size:20px;width:36px;height:36px;cursor:pointer;transition:background 0.15s;display:flex;align-items:center;justify-content:center;}
+  .qty-btn:hover{background:var(--bg4);}
+  .qty-num{background:var(--bg4);min-width:38px;height:36px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;color:var(--text);border-left:1px solid var(--border);border-right:1px solid var(--border);}
+  .cart-row-price{font-family:var(--font-display);font-size:1.1rem;font-weight:600;color:var(--gold-light);min-width:60px;text-align:right;}
+  .cart-row-del{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px;transition:color 0.2s;line-height:1;}
+  .cart-row-del:hover{color:#e04a4a;}
+  .cart-empty-page{text-align:center;padding:5rem 2rem;color:var(--muted);grid-column:1/-1;}
+  .cart-empty-page .big-icon{font-size:4rem;margin-bottom:1rem;}
+  .cart-empty-page h3{font-family:var(--font-display);font-size:1.5rem;color:var(--text);margin-bottom:0.5rem;}
+  .order-summary{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;position:sticky;top:80px;}
+  .summary-title{font-family:var(--font-display);font-size:1.2rem;font-weight:600;color:var(--gold-light);margin-bottom:1.3rem;}
+  .summary-line{display:flex;justify-content:space-between;font-size:13px;margin-bottom:0.7rem;color:var(--muted);}
+  .summary-line span:last-child{color:var(--text);}
+  .summary-divider{border:none;border-top:1px solid var(--border);margin:1rem 0;}
+  .summary-total{display:flex;justify-content:space-between;align-items:baseline;font-size:15px;font-weight:500;margin-bottom:1.5rem;}
+  .summary-total-amount{font-family:var(--font-display);font-size:1.4rem;font-weight:700;color:var(--gold-light);}
+  .cod-box{background:rgba(201,168,76,0.06);border:1px solid var(--border2);border-radius:10px;padding:1rem;margin-bottom:1.2rem;display:flex;align-items:center;gap:0.8rem;}
+  .cod-label{font-size:13px;font-weight:500;color:var(--gold-light);}
+  .cod-sub{font-size:11px;color:var(--muted);margin-top:2px;}
+  .profile-page{min-height:80vh;padding:3rem 2rem;}
+  .profile-inner{max-width:860px;margin:0 auto;}
+  .profile-hero{background:var(--bg2);border:1px solid var(--border);border-radius:16px;padding:2rem;display:flex;align-items:center;gap:1.5rem;margin-bottom:2rem;}
+  .profile-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-size:2rem;font-weight:700;color:#0a0a0a;font-family:var(--font-display);flex-shrink:0;}
+  .profile-name{font-family:var(--font-display);font-size:1.6rem;font-weight:600;color:var(--gold-light);}
+  .profile-email{font-size:13px;color:var(--muted);margin-top:3px;}
+  .profile-joined{font-size:12px;color:var(--muted);margin-top:6px;}
+  .profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+  .profile-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;}
+  .profile-card-title{font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--gold-light);margin-bottom:1.2rem;}
+  .edit-field{margin-bottom:0.9rem;}
+  .edit-field label{display:block;font-size:11px;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase;margin-bottom:4px;}
+  .edit-field input{width:100%;background:var(--bg4);border:1px solid var(--border);border-radius:8px;padding:0.6rem 0.9rem;color:var(--text);font-family:var(--font-body);font-size:14px;outline:none;transition:border-color 0.2s;}
+  .edit-field input:focus{border-color:var(--gold);}
+  .edit-field input:disabled{opacity:0.5;cursor:not-allowed;}
+  .save-btn{background:rgba(201,168,76,0.1);border:1px solid var(--border2);border-radius:8px;padding:0.55rem 1.2rem;font-family:var(--font-body);font-size:13px;color:var(--gold-light);cursor:pointer;transition:all 0.2s;font-weight:500;}
+  .save-btn:hover{background:rgba(201,168,76,0.2);}
+  .logout-btn{width:100%;background:rgba(224,74,74,0.08);border:1px solid rgba(224,74,74,0.25);border-radius:8px;padding:0.7rem;color:#e04a4a;font-family:var(--font-body);font-size:14px;cursor:pointer;transition:all 0.2s;margin-top:0.5rem;}
+  .logout-btn:hover{background:rgba(224,74,74,0.15);}
+  .orders-section{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.5rem;}
+  .orders-title{font-family:var(--font-display);font-size:1rem;font-weight:600;color:var(--gold-light);margin-bottom:1.2rem;}
+  .order-item{padding:1rem;background:var(--bg3);border-radius:10px;margin-bottom:0.8rem;border:1px solid var(--border);}
+  .order-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;flex-wrap:wrap;gap:4px;}
+  .order-id{font-size:12px;color:var(--muted);}
+  .order-date{font-size:12px;color:var(--muted);}
+  .order-status{font-size:11px;background:rgba(74,206,132,0.1);color:#4ace84;border:1px solid rgba(74,206,132,0.2);border-radius:999px;padding:2px 10px;}
+  .order-items-text{font-size:13px;color:var(--text);margin-bottom:0.3rem;}
+  .order-total-line{font-size:13px;color:var(--gold-light);font-weight:500;}
+  .no-orders{text-align:center;padding:2rem;color:var(--muted);font-size:13px;}
+  footer{background:var(--bg2);border-top:1px solid var(--border);padding:3rem 2rem 2rem;text-align:center;}
+  .footer-logo{font-family:var(--font-display);font-size:1.8rem;color:var(--gold-light);margin-bottom:0.5rem;}
+  .footer-copy{font-size:12.5px;color:var(--muted);}
+  .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:0.7rem 1.4rem;font-size:13px;color:var(--gold-light);z-index:999;transition:transform 0.3s ease;white-space:nowrap;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+  .otp-box{width:44px!important;height:50px;text-align:center;font-size:1.3rem;font-weight:500;background:var(--bg4);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--font-body);outline:none;transition:border-color 0.2s;}
+  .otp-box:focus{border-color:var(--gold);}
+  @media(max-width:860px){.cart-page-inner,.profile-grid{grid-template-columns:1fr;}.order-summary{position:static;}}
+  @media(max-width:700px){
+    .nav-links,.search-bar,.nav-btn,#navUser .avatar-btn{display:none;}
+    .hamburger{display:flex;}
+    .mobile-search-bar,.bottom-nav{display:block;}
+    body{padding-bottom:60px;}
+    .hero{min-height:70vh;padding:3rem 1.2rem;}
+    .hero h1{font-size:2.2rem;}
+    .hero-stats{gap:1.2rem;flex-wrap:wrap;}
+    nav{padding:0 1rem;}
+    .product-grid{grid-template-columns:1fr;}
+    .cart-row{flex-wrap:wrap;}
+    .cart-row-right{width:100%;justify-content:space-between;}
+    .profile-hero{flex-direction:column;text-align:center;}
+    .profile-page,.cart-page{padding:2rem 1rem;}
+    section{padding:3rem 1rem;}
+    .toast{font-size:12px;padding:0.6rem 1rem;max-width:90vw;white-space:normal;text-align:center;}
+    .features-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media(max-width:400px){.hero h1{font-size:1.9rem;}.features-grid{grid-template-columns:1fr;}.otp-box{width:38px!important;height:44px;}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo" onclick="showPage('home')">Craft<span>Byte</span></div>
+  <ul class="nav-links">
+    <li><a onclick="showPage('home');setTimeout(function(){document.getElementById('products').scrollIntoView({behavior:'smooth'});},50)">Products</a></li>
+    <li><a onclick="showPage('home')">Digital</a></li>
+    <li><a onclick="showPage('home')">Craft</a></li>
+  </ul>
+  <div class="nav-actions">
+    <div class="search-bar">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <input type="text" placeholder="Search products..." id="searchInput" oninput="filterProducts()">
+    </div>
+    <div id="navGuest" style="display:flex;gap:0.8rem;">
+      <button class="nav-btn" onclick="openModal('login')">Sign In</button>
+      <button class="nav-btn gold" onclick="openModal('signup')">Join Free</button>
+    </div>
+    <div id="navUser" style="display:none;align-items:center;gap:0.8rem;">
+      <button class="avatar-btn" id="navAvatar" onclick="showPage('profile')"></button>
+    </div>
+    <button class="cart-btn" onclick="showPage('cart')">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Cart <span class="cart-count" id="cartCount">0</span>
+    </button>
+    <button class="hamburger" id="hamburgerBtn" onclick="toggleMobileMenu()"><span></span><span></span><span></span></button>
+  </div>
+</nav>
+<div class="mobile-search-bar">
+  <div class="mobile-search-inner">
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+    <input type="text" placeholder="Search products..." id="mobileSearchInput" oninput="mobileFilterProducts()">
+    <button class="mobile-search-clear" onclick="clearMobileSearch()" id="mobileClearBtn" style="display:none;">x</button>
+  </div>
+</div>
+<div class="mobile-menu" id="mobileMenu">
+  <a onclick="mobileNav('home')">Home</a>
+  <a onclick="mobileNav('home','products')">Products</a>
+  <hr class="mobile-menu-divider">
+  <div class="mobile-menu-auth" id="mobileMenuAuth"></div>
+</div>
+<div class="bottom-nav">
+  <div class="bottom-nav-inner">
+    <button class="bnav-btn active" id="bnavHome" onclick="mobileNav('home')"><span class="bnav-icon">&#127968;</span><span>Home</span></button>
+    <button class="bnav-btn" id="bnavSearch" onclick="focusMobileSearch()"><span class="bnav-icon">&#128269;</span><span>Search</span></button>
+    <button class="bnav-btn" id="bnavCart" onclick="mobileNav('cart')"><span class="bnav-icon">&#128722;</span><span>Cart</span><span class="bnav-count" id="bnavCartCount" style="display:none;">0</span></button>
+    <button class="bnav-btn" id="bnavProfile" onclick="handleProfileNav()"><span class="bnav-icon" id="bnavProfileIcon">&#128100;</span><span id="bnavProfileLabel">Account</span></button>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="homePage">
+  <section class="hero">
+    <div class="hero-bg"></div><div class="hero-grid"></div>
+    <div class="hero-content">
+      <div class="hero-badge">Premium Digital &amp; Craft Marketplace</div>
+      <h1>Where <em>Digital Craft</em><br>Becomes Art</h1>
+      <p>Discover curated digital products, handmade crafts, and creative assets all in one beautifully refined marketplace.</p>
+      <div class="hero-cta"><button class="btn-primary" onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Explore Products</button></div>
+      <div class="hero-stats">
+        <div class="stat"><div class="stat-number">1.2K+</div><div class="stat-label">Products</div></div>
+        <div class="stat"><div class="stat-number">840+</div><div class="stat-label">Creators</div></div>
+        <div class="stat"><div class="stat-number">12K+</div><div class="stat-label">Customers</div></div>
+      </div>
+    </div>
+  </section>
+  <div class="features">
+    <div class="features-grid">
+      <div><span class="feature-icon">&#11015;</span><div class="feature-title">Instant Downloads</div><div class="feature-desc">Digital files delivered immediately</div></div>
+      <div><span class="feature-icon">&#128181;</span><div class="feature-title">Cash on Delivery</div><div class="feature-desc">Pay when your order arrives</div></div>
+      <div><span class="feature-icon">&#10022;</span><div class="feature-title">Premium Quality</div><div class="feature-desc">Every product carefully curated</div></div>
+      <div><span class="feature-icon">&#8617;</span><div class="feature-title">Easy Returns</div><div class="feature-desc">30-day satisfaction guarantee</div></div>
+    </div>
+  </div>
+  <section id="products">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-label">Curated Collection</div>
+        <h2 class="section-title">Featured Products</h2>
+        <p class="section-sub">From digital templates to handcrafted goods</p>
+      </div>
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="setFilter('all',this)">All Items</button>
+        <button class="filter-btn" onclick="setFilter('digital',this)">Digital</button>
+        <button class="filter-btn" onclick="setFilter('craft',this)">Craft</button>
+        <button class="filter-btn" onclick="setFilter('template',this)">Templates</button>
+        <button class="filter-btn" onclick="setFilter('art',this)">Art &amp; Design</button>
+      </div>
+      <div id="searchResultsBar" style="display:none;text-align:center;margin-bottom:1.2rem;font-size:13px;color:var(--muted);">
+        Showing <span id="searchResultsCount" style="color:var(--gold-light);font-weight:500;"></span> results for "<span id="searchResultsQuery" style="color:var(--text);"></span>"
+        <span onclick="clearSearch()" style="margin-left:0.8rem;color:var(--gold);cursor:pointer;font-size:12px;">Clear</span>
+      </div>
+      <div class="product-grid" id="productGrid"></div>
+    </div>
+  </section>
+  <footer><div class="footer-logo">CraftByte</div><p class="footer-copy">&copy; 2026 CraftByte. All rights reserved.</p></footer>
+</div>
+
+<!-- CART PAGE -->
+<div class="page" id="cartPage">
+  <div class="cart-page">
+    <div class="cart-page-header">
+      <button class="back-btn" onclick="showPage('home')">&larr; Continue Shopping</button>
+      <div class="cart-page-title">Your Cart</div>
+      <div class="cart-page-sub" id="cartPageSub">0 items</div>
+    </div>
+    <div class="cart-page-inner" id="cartPageInner"></div>
+  </div>
+  <footer><div class="footer-logo">CraftByte</div><p class="footer-copy">&copy; 2026 CraftByte.</p></footer>
+</div>
+
+<!-- PROFILE PAGE -->
+<div class="page" id="profilePage">
+  <div class="profile-page">
+    <div class="profile-inner">
+      <button class="back-btn" onclick="showPage('home')">&larr; Back to Shop</button>
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profileAvatar">?</div>
+        <div>
+          <div class="profile-name" id="profileName">--</div>
+          <div class="profile-email" id="profileEmail">--</div>
+          <div class="profile-joined" id="profileJoined">--</div>
+        </div>
+      </div>
+      <div class="profile-grid">
+        <div class="profile-card">
+          <div class="profile-card-title">Edit Profile</div>
+          <div class="edit-field"><label>Full Name</label><input type="text" id="editName"></div>
+          <div class="edit-field"><label>Email</label><input type="email" id="editEmail" disabled></div>
+          <div class="edit-field"><label>New Password</label><input type="password" id="editPass" placeholder="Leave blank to keep current"></div>
+          <button class="save-btn" onclick="saveProfile()">Save Changes</button>
+        </div>
+        <div class="profile-card">
+          <div class="profile-card-title">Account</div>
+          <div style="font-size:13px;color:var(--muted);margin-bottom:1.2rem;">Your account and orders are stored locally on this device.</div>
+          <div style="background:rgba(201,168,76,0.06);border:1px solid var(--border);border-radius:10px;padding:1rem;margin-bottom:1rem;">
+            <div style="font-size:12px;color:var(--muted);margin-bottom:4px;">Total Orders</div>
+            <div style="font-family:var(--font-display);font-size:1.8rem;font-weight:700;color:var(--gold-light);" id="profileOrderCount">0</div>
+          </div>
+          <button class="logout-btn" onclick="logout()">Sign Out</button>
+        </div>
+      </div>
+      <div class="orders-section">
+        <div class="orders-title">Order History</div>
+        <div id="orderHistoryList"></div>
+      </div>
+    </div>
+  </div>
+  <footer><div class="footer-logo">CraftByte</div><p class="footer-copy">&copy; 2026 CraftByte.</p></footer>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="loginModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('login')">x</button>
+    <h2>Welcome back</h2>
+    <p class="subtitle">Sign in to your CraftByte account</p>
+    <div class="form-group"><label>Email</label><input type="email" id="loginEmail" placeholder="you@example.com"><div class="form-error" id="loginErr"></div></div>
+    <div class="form-group">
+      <label style="display:flex;justify-content:space-between;">Password <span style="color:var(--gold);cursor:pointer;font-size:11px;" onclick="switchModal('login','forgot')">Forgot password?</span></label>
+      <input type="password" id="loginPass" placeholder="........">
+    </div>
+    <button class="btn-gold" onclick="handleLogin()">Sign In</button>
+    <div class="modal-alt">No account? <span onclick="switchModal('login','signup')">Sign up free</span></div>
+  </div>
+</div>
+
+<!-- SIGNUP MODAL -->
+<div class="modal-overlay" id="signupModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signup')">x</button>
+    <h2>Create account</h2>
+    <p class="subtitle">Join CraftByte today</p>
+    <div class="form-group"><label>Full Name</label><input type="text" id="signupName" placeholder="Your name"></div>
+    <div class="form-group"><label>Email</label><input type="email" id="signupEmail" placeholder="you@example.com"><div class="form-error" id="signupErr"></div></div>
+    <div class="form-group"><label>Password</label><input type="password" id="signupPass" placeholder="At least 6 characters"></div>
+    <button class="btn-gold" onclick="handleSignup()">Create Account</button>
+    <div class="modal-alt">Have an account? <span onclick="switchModal('signup','login')">Sign in</span></div>
+  </div>
+</div>
+
+<!-- FORGOT PASSWORD MODAL -->
+<div class="modal-overlay" id="forgotModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('forgot')">x</button>
+    <div id="forgotStep1">
+      <h2>Reset password</h2><p class="subtitle">Enter your email for a reset code</p>
+      <div class="form-group"><label>Email</label><input type="email" id="forgotEmail" placeholder="you@example.com"></div>
+      <button class="btn-gold" onclick="sendResetCode()">Send Reset Code</button>
+      <div class="modal-alt"><span onclick="switchModal('forgot','login')">Back to sign in</span></div>
+    </div>
+    <div id="forgotStep2" style="display:none;">
+      <h2>Check your email</h2><p class="subtitle">6-digit code sent to <span id="forgotEmailDisplay" style="color:var(--gold-light);"></span></p>
+      <div class="form-group"><label>Code</label>
+        <div style="display:flex;gap:8px;justify-content:center;margin-top:4px;">
+          <input type="text" maxlength="1" class="otp-box" oninput="otpMove(this,0)">
+          <input type="text" maxlength="1" class="otp-box" oninput="otpMove(this,1)">
+          <input type="text" maxlength="1" class="otp-box" oninput="otpMove(this,2)">
+          <input type="text" maxlength="1" class="otp-box" oninput="otpMove(this,3)">
+          <input type="text" maxlength="1" class="otp-box" oninput="otpMove(this,4)">
+          <input type="text" maxlength="1" class="otp-box" oninput="otpMove(this,5)">
+        </div>
+      </div>
+      <div id="otpFallbackMsg" style="display:none;margin-top:0.8rem;background:rgba(201,168,76,0.1);border:1px solid var(--border2);border-radius:8px;padding:0.7rem 1rem;font-size:13px;color:var(--gold-light);text-align:center;word-break:break-all;"></div>
+      <button class="btn-gold" onclick="verifyOtp()">Verify Code</button>
+      <div class="modal-alt"><span onclick="resendCode()">Resend code</span></div>
+    </div>
+    <div id="forgotStep3" style="display:none;">
+      <h2>New password</h2><p class="subtitle">Choose a strong new password</p>
+      <div class="form-group">
+        <label>New Password</label>
+        <input type="password" id="newPass" placeholder="At least 8 characters" oninput="checkStrength(this.value)">
+        <div style="margin-top:6px;height:4px;border-radius:4px;background:var(--bg4);overflow:hidden;"><div id="strengthFill" style="height:100%;width:0%;border-radius:4px;transition:width 0.3s,background 0.3s;"></div></div>
+        <div id="strengthLabel" style="font-size:11px;color:var(--muted);margin-top:4px;"></div>
+      </div>
+      <div class="form-group"><label>Confirm</label><input type="password" id="confirmPass" placeholder="Repeat password"></div>
+      <button class="btn-gold" onclick="resetPassword()">Update Password</button>
+    </div>
+    <div id="forgotStep4" style="display:none;text-align:center;padding:1rem 0;">
+      <div style="font-size:3rem;margin-bottom:1rem;">&#10022;</div>
+      <h2>Password updated!</h2><p class="subtitle" style="margin-bottom:1.5rem;">You can now sign in.</p>
+      <button class="btn-gold" onclick="closeModal('forgot');openModal('login')">Go to Sign In</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER MODAL — email field added for Web3Forms confirmation -->
+<div class="modal-overlay" id="orderModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('order')">x</button>
+    <h2>Place Order</h2>
+    <p class="subtitle">Cash on Delivery &mdash; fill in your details</p>
+    <div class="form-group"><label>Full Name</label><input type="text" id="orderName" placeholder="Your full name"></div>
+    <div class="form-group">
+      <label>Email <span style="color:var(--gold);font-size:10px;text-transform:none;">(for order confirmation)</span></label>
+      <input type="email" id="orderEmail" placeholder="you@example.com">
+    </div>
+    <div class="form-group"><label>Phone Number</label><input type="tel" id="orderPhone" placeholder="+91 00000 00000"></div>
+    <div class="form-group"><label>Delivery Address</label><input type="text" id="orderAddr" placeholder="Street, City, State, PIN"></div>
+    <div style="background:rgba(201,168,76,0.07);border:1px solid var(--border2);border-radius:10px;padding:0.9rem 1rem;margin:1rem 0;display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-size:13px;color:var(--muted);">Total payable on delivery</span>
+      <span style="font-family:var(--font-display);font-size:1.2rem;font-weight:700;color:var(--gold-light);" id="orderTotal">$0.00</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.6rem;padding:0.7rem 0.9rem;background:rgba(201,168,76,0.05);border:1px solid var(--border);border-radius:8px;margin-bottom:0.5rem;">
+      <span style="font-size:1.2rem;">&#128181;</span>
+      <span style="font-size:13px;color:var(--muted);">Only <strong style="color:var(--text);">Cash on Delivery</strong> accepted</span>
+    </div>
+    <button class="btn-gold" onclick="placeOrder()">Confirm Order</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var DISCORD_WEBHOOK='https://discord.com/api/webhooks/1483346701975552131/uphEC84EKxQBCwCkQmJGGDrWLhfWxUVNgWDufQ3jqQB60baptEaxHvhaZe70b2kVFRPF';
+var EMAILJS_SERVICE='service_sv4dcb5';
+var EMAILJS_OTP_TEMPLATE='template_zrh68tn';
+var EMAILJS_ORDER_TEMPLATE='template_enip4xi';
+var EMAILJS_PUBLIC_KEY='ymc1xhXBf2pQ6pHOp';
+
+// FIX: product icons as real strings (not HTML entities) so JS renders them correctly
+var products=[
+  {id:1,name:'Notion Dashboard Pro',category:'digital',tag:'template',price:19,icon:'\uD83D\uDCCB',desc:'All-in-one Notion workspace for productivity',badge:'Bestseller'},
+  {id:2,name:'Macrame Wall Hanging Kit',category:'craft',tag:'craft',price:34,icon:'\uD83E\uDDE6',desc:'Premium cotton cord kit with tutorial guide',badge:'Handmade'},
+  {id:3,name:'UI Design System',category:'digital',tag:'art',price:49,icon:'\uD83C\uDFA8',desc:'Figma component library with 400+ elements',badge:'New'},
+  {id:4,name:'Pressed Flower Bookmark Set',category:'craft',tag:'craft',price:14,icon:'\uD83C\uDF38',desc:'Set of 6 handmade pressed flower bookmarks',badge:'Handmade'},
+  {id:5,name:'E-book: Brand Identity',category:'digital',tag:'digital',price:22,icon:'\uD83D\uDCD8',desc:'Comprehensive guide to building your visual brand'},
+  {id:6,name:'Ceramic Bead Jewelry Kit',category:'craft',tag:'craft',price:28,icon:'\uD83D\uDCFF',desc:'Create your own ceramic bead jewelry'},
+  {id:7,name:'Social Media Pack',category:'digital',tag:'template',price:15,icon:'\uD83D\uDCF1',desc:'300+ Canva templates for Instagram and TikTok',badge:'Hot'},
+  {id:8,name:'Watercolor Texture Bundle',category:'digital',tag:'art',price:12,icon:'\uD83D\uDDBC\uFE0F',desc:'60 high-res watercolor textures for design'},
+];
+var cart=[];
+var activeFilter='all';
+var searchQuery='';
+
+function getUsers(){try{return JSON.parse(localStorage.getItem('cb_users')||'[]');}catch(e){return[];}}
+function saveUsers(u){localStorage.setItem('cb_users',JSON.stringify(u));}
+function getCurrentUser(){try{return JSON.parse(localStorage.getItem('cb_current')||'null');}catch(e){return null;}}
+function setCurrentUser(u){localStorage.setItem('cb_current',JSON.stringify(u));}
+function getUserOrders(email){try{return JSON.parse(localStorage.getItem('cb_orders_'+email)||'[]');}catch(e){return[];}}
+function saveUserOrders(email,orders){localStorage.setItem('cb_orders_'+email,JSON.stringify(orders));}
+function initials(name){return name.split(' ').map(function(w){return w[0]||'';}).join('').toUpperCase().substring(0,2)||'?';}
+
+function updateNavAuth(){
+  var user=getCurrentUser();
+  if(user){
+    document.getElementById('navGuest').style.display='none';
+    document.getElementById('navUser').style.display='flex';
+    document.getElementById('navAvatar').textContent=initials(user.name);
+    var pi=document.getElementById('bnavProfileIcon');
+    var pl=document.getElementById('bnavProfileLabel');
+    if(pi)pi.textContent=initials(user.name).charAt(0);
+    if(pl)pl.textContent='Profile';
+  }else{
+    document.getElementById('navGuest').style.display='flex';
+    document.getElementById('navUser').style.display='none';
+    var pi=document.getElementById('bnavProfileIcon');
+    var pl=document.getElementById('bnavProfileLabel');
+    if(pi)pi.innerHTML='&#128100;';
+    if(pl)pl.textContent='Account';
+  }
+}
+
+function showPage(name){
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.getElementById(name+'Page').classList.add('active');
+  window.scrollTo(0,0);
+  if(name==='cart')renderCartPage();
+  if(name==='profile')renderProfilePage();
+  updateBottomNav(name);
+}
+
+function renderProducts(){
+  var grid=document.getElementById('productGrid');
+  var filtered=products.filter(function(p){
+    var mf=activeFilter==='all'||p.category===activeFilter||p.tag===activeFilter;
+    var ms=!searchQuery||p.name.toLowerCase().includes(searchQuery)||p.desc.toLowerCase().includes(searchQuery);
+    return mf&&ms;
+  });
+  var bar=document.getElementById('searchResultsBar');
+  if(searchQuery){
+    bar.style.display='block';
+    document.getElementById('searchResultsCount').textContent=filtered.length;
+    document.getElementById('searchResultsQuery').textContent=searchQuery;
+  }else{bar.style.display='none';}
+  if(!filtered.length){grid.innerHTML='<p style="text-align:center;color:var(--muted);grid-column:1/-1;padding:3rem 0;">No products found for "'+searchQuery+'"</p>';return;}
+  grid.innerHTML=filtered.map(function(p){
+    var hl=function(text){
+      if(!searchQuery)return text;
+      var re=new RegExp('('+searchQuery.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');
+      return text.replace(re,'<mark style="background:rgba(201,168,76,0.3);color:var(--gold-light);border-radius:3px;padding:0 2px;">$1</mark>');
+    };
+    return '<div class="product-card">'+
+      '<div class="product-thumb-placeholder"><span>'+p.icon+'</span></div>'+
+      (p.badge?'<div class="product-badge">'+p.badge+'</div>':'')+
+      '<div class="product-info">'+
+      '<div class="product-category">'+p.tag+'</div>'+
+      '<div class="product-name">'+hl(p.name)+'</div>'+
+      '<div class="product-desc">'+hl(p.desc)+'</div>'+
+      '<div class="product-footer">'+
+      '<div class="product-price">$'+p.price+'</div>'+
+      '<button class="add-to-cart" onclick="addToCart('+p.id+')">+ Add to Cart</button>'+
+      '</div></div></div>';
+  }).join('');
+}
+
+function setFilter(f,btn){
+  activeFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  renderProducts();
+}
+
+function filterProducts(){
+  searchQuery=document.getElementById('searchInput').value.toLowerCase().trim();
+  if(!document.getElementById('homePage').classList.contains('active')){
+    document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+    document.getElementById('homePage').classList.add('active');
+    window.scrollTo(0,0);
+  }
+  renderProducts();
+  if(searchQuery){setTimeout(function(){document.getElementById('products').scrollIntoView({behavior:'smooth',block:'start'});},150);}
+}
+
+function mobileFilterProducts(){
+  var val=document.getElementById('mobileSearchInput').value;
+  document.getElementById('searchInput').value=val;
+  document.getElementById('mobileClearBtn').style.display=val?'block':'none';
+  filterProducts();
+}
+
+function clearSearch(){
+  searchQuery='';
+  document.getElementById('searchInput').value='';
+  document.getElementById('mobileSearchInput').value='';
+  document.getElementById('mobileClearBtn').style.display='none';
+  document.getElementById('searchResultsBar').style.display='none';
+  renderProducts();
+}
+
+function clearMobileSearch(){clearSearch();}
+
+function addToCart(id){
+  var p=products.find(function(x){return x.id===id;});
+  var ex=cart.find(function(x){return x.id===id;});
+  if(ex){ex.qty++;}else{cart.push(Object.assign({},p,{qty:1}));}
+  updateCartCount();
+  showToast('"'+p.name+'" added to cart');
+}
+
+function changeQty(id,delta){
+  var item=cart.find(function(x){return x.id===id;});
+  if(!item)return;
+  item.qty+=delta;
+  if(item.qty<=0)cart=cart.filter(function(x){return x.id!==id;});
+  updateCartCount();renderCartPage();
+}
+
+function removeItem(id){cart=cart.filter(function(x){return x.id!==id;});updateCartCount();renderCartPage();}
+
+function updateCartCount(){
+  var n=cart.reduce(function(s,x){return s+x.qty;},0);
+  document.getElementById('cartCount').textContent=n;
+  var bEl=document.getElementById('bnavCartCount');
+  if(bEl){bEl.textContent=n;bEl.style.display=n>0?'inline':'none';}
+}
+
+function cartTotal(){return cart.reduce(function(s,x){return s+x.price*x.qty;},0);}
+
+function renderCartPage(){
+  var inner=document.getElementById('cartPageInner');
+  var totalItems=cart.reduce(function(s,x){return s+x.qty;},0);
+  document.getElementById('cartPageSub').textContent=totalItems+(totalItems===1?' item':' items');
+  if(!cart.length){
+    inner.innerHTML='<div class="cart-empty-page"><div class="big-icon">&#128717;</div><h3>Your cart is empty</h3><p style="margin:0.5rem 0 1.5rem;font-size:14px;">Browse our collection and add something you love.</p><button class="btn-primary" onclick="showPage(\'home\')">Shop Now</button></div>';
+    return;
+  }
+  var total=cartTotal();
+  inner.innerHTML='<div><div class="cart-items-list">'+
+    cart.map(function(item){
+      return '<div class="cart-row">'+
+        '<div class="cart-row-icon">'+item.icon+'</div>'+
+        '<div class="cart-row-info"><div class="cart-row-name">'+item.name+'</div><div class="cart-row-cat">'+item.tag+' - $'+item.price+' each</div></div>'+
+        '<div class="cart-row-right">'+
+        '<div class="qty-control"><button class="qty-btn" onclick="changeQty('+item.id+',-1)">-</button><div class="qty-num">'+item.qty+'</div><button class="qty-btn" onclick="changeQty('+item.id+',1)">+</button></div>'+
+        '<div class="cart-row-price">$'+(item.price*item.qty).toFixed(2)+'</div>'+
+        '<button class="cart-row-del" onclick="removeItem('+item.id+')">x</button>'+
+        '</div></div>';
+    }).join('')+
+    '</div></div>'+
+    '<div><div class="order-summary"><div class="summary-title">Order Summary</div>'+
+    cart.map(function(item){return '<div class="summary-line"><span>'+item.name+' x'+item.qty+'</span><span>$'+(item.price*item.qty).toFixed(2)+'</span></div>';}).join('')+
+    '<hr class="summary-divider">'+
+    '<div class="summary-line"><span>Subtotal</span><span>$'+total.toFixed(2)+'</span></div>'+
+    '<div class="summary-line"><span>Shipping</span><span style="color:#4ace84;">Free</span></div>'+
+    '<hr class="summary-divider">'+
+    '<div class="summary-total"><span>Total</span><span class="summary-total-amount">$'+total.toFixed(2)+'</span></div>'+
+    '<div class="cod-box"><div style="font-size:1.6rem;">&#128181;</div><div><div class="cod-label">Cash on Delivery</div><div class="cod-sub">Pay when your order arrives</div></div></div>'+
+    '<button class="btn-gold" onclick="openOrderModal()">Place Order (COD)</button>'+
+    '</div></div>';
+}
+
+function openOrderModal(){
+  var user=getCurrentUser();
+  if(user){
+    document.getElementById('orderName').value=user.name||'';
+    document.getElementById('orderEmail').value=user.email||'';
+  }
+  document.getElementById('orderTotal').textContent='$'+cartTotal().toFixed(2);
+  openModal('order');
+}
+
+function sendDiscordNotification(order,name,phone,addr){
+  var now=new Date().toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  var itemsList=order.items.split(', ').map(function(i){return '- '+i;}).join('\n');
+  var payload={
+    username:'CraftByte Orders',
+    embeds:[{
+      title:'New Order! #'+order.id,
+      color:0xC9A84C,
+      fields:[
+        {name:'Customer',value:name,inline:true},
+        {name:'Phone',value:phone,inline:true},
+        {name:'Order ID',value:'#'+order.id,inline:true},
+        {name:'Items',value:itemsList,inline:false},
+        {name:'Address',value:addr,inline:false},
+        {name:'Total (COD)',value:order.total,inline:true},
+        {name:'Time',value:now,inline:true}
+      ],
+      footer:{text:'CraftByte - Cash on Delivery'}
+    }]
+  };
+  fetch(DISCORD_WEBHOOK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
+    .catch(function(err){console.warn('Discord failed:',err);});
+}
+
+// NEW: Web3Forms customer confirmation email
+function sendCustomerConfirmation(order,name,email,addr){
+  if(!email||!email.includes('@'))return;
+  emailjs.send(EMAILJS_SERVICE, EMAILJS_ORDER_TEMPLATE, {
+    to_email: email,
+    to_name: name,
+    order_id: order.id,
+    order_date: order.date,
+    order_items: order.items,
+    order_total: order.total,
+    order_address: addr
+  }, EMAILJS_PUBLIC_KEY)
+  .then(function(){console.log('Order confirmation sent to '+email);})
+  .catch(function(e){console.warn('Order email failed:',e);});
+}
+
+function placeOrder(){
+  var name=document.getElementById('orderName').value.trim();
+  var email=document.getElementById('orderEmail').value.trim();
+  var phone=document.getElementById('orderPhone').value.trim();
+  var addr=document.getElementById('orderAddr').value.trim();
+  if(!name||!phone||!addr){showToast('Please fill in name, phone and address');return;}
+  if(email&&!email.includes('@')){showToast('Please enter a valid email');return;}
+  var order={
+    id:'CB'+Date.now().toString().slice(-6),
+    date:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}),
+    items:cart.map(function(i){return i.name+'x'+i.qty;}).join(', '),
+    total:'$'+cartTotal().toFixed(2),
+    address:addr,
+    status:'Confirmed'
+  };
+  var user=getCurrentUser();
+  if(user){
+    var orders=getUserOrders(user.email);
+    orders.unshift(order);
+    saveUserOrders(user.email,orders);
+  }
+  sendDiscordNotification(order,name,phone,addr);
+  if(email)sendCustomerConfirmation(order,name,email,addr);
+  closeModal('order');
+  cart=[];
+  updateCartCount();
+  showToast(email?'Order placed! Confirmation sent to '+email:"Order placed! We'll deliver soon");
+  setTimeout(function(){showPage('home');},2000);
+}
+
+function renderProfilePage(){
+  var user=getCurrentUser();
+  if(!user){showPage('home');openModal('login');return;}
+  document.getElementById('profileAvatar').textContent=initials(user.name);
+  document.getElementById('profileName').textContent=user.name;
+  document.getElementById('profileEmail').textContent=user.email;
+  document.getElementById('profileJoined').textContent='Member since '+(user.joined||'recently');
+  document.getElementById('editName').value=user.name;
+  document.getElementById('editEmail').value=user.email;
+  document.getElementById('editPass').value='';
+  var orders=getUserOrders(user.email);
+  document.getElementById('profileOrderCount').textContent=orders.length;
+  var list=document.getElementById('orderHistoryList');
+  if(!orders.length){list.innerHTML='<div class="no-orders">No orders yet. Start shopping!</div>';return;}
+  list.innerHTML=orders.map(function(o){
+    return '<div class="order-item"><div class="order-top"><span class="order-id">Order #'+o.id+'</span><span class="order-date">'+o.date+'</span><span class="order-status">'+o.status+'</span></div><div class="order-items-text">'+o.items+'</div><div class="order-total-line">Total: '+o.total+' - COD</div></div>';
+  }).join('');
+}
+
+function saveProfile(){
+  var user=getCurrentUser();
+  var newName=document.getElementById('editName').value.trim();
+  var newPass=document.getElementById('editPass').value;
+  if(!newName){showToast('Name cannot be empty');return;}
+  var users=getUsers();
+  var idx=users.findIndex(function(u){return u.email===user.email;});
+  if(idx>-1){
+    users[idx].name=newName;
+    if(newPass.length>0){
+      if(newPass.length<6){showToast('Password must be at least 6 characters');return;}
+      users[idx].password=newPass;
+    }
+    saveUsers(users);setCurrentUser(users[idx]);
+  }
+  showToast('Profile updated');renderProfilePage();updateNavAuth();
+}
+
+function logout(){
+  localStorage.removeItem('cb_current');
+  cart=[];updateCartCount();updateNavAuth();showPage('home');
+  showToast('Signed out successfully');
+}
+
+function openModal(type){document.getElementById(type+'Modal').classList.add('active');}
+function closeModal(type){
+  document.getElementById(type+'Modal').classList.remove('active');
+  if(type==='forgot'){
+    ['forgotStep1','forgotStep2','forgotStep3','forgotStep4'].forEach(function(id,i){document.getElementById(id).style.display=i===0?'block':'none';});
+    document.getElementById('forgotEmail').value='';
+    document.querySelectorAll('.otp-box').forEach(function(b){b.value='';});
+    document.getElementById('strengthFill').style.width='0%';
+    document.getElementById('strengthLabel').textContent='';
+  }
+}
+function switchModal(from,to){closeModal(from);setTimeout(function(){openModal(to);},200);}
+
+function handleLogin(){
+  var email=document.getElementById('loginEmail').value.trim();
+  var pass=document.getElementById('loginPass').value;
+  var errEl=document.getElementById('loginErr');
+  errEl.style.display='none';
+  if(!email||!pass){errEl.textContent='Please fill in all fields.';errEl.style.display='block';return;}
+  var users=getUsers();
+  var user=users.find(function(u){return u.email===email&&u.password===pass;});
+  if(!user){errEl.textContent='Incorrect email or password.';errEl.style.display='block';return;}
+  setCurrentUser(user);updateNavAuth();closeModal('login');
+  document.getElementById('loginEmail').value='';document.getElementById('loginPass').value='';
+  showToast('Welcome back, '+user.name+'!');
+}
+
+// Welcome email removed (only OTP + Order Confirmation active)
+
+function handleSignup(){
+  var name=document.getElementById('signupName').value.trim();
+  var email=document.getElementById('signupEmail').value.trim();
+  var pass=document.getElementById('signupPass').value;
+  var errEl=document.getElementById('signupErr');
+  errEl.style.display='none';
+  if(!name||!email||!pass){errEl.textContent='Please fill in all fields.';errEl.style.display='block';return;}
+  if(pass.length<6){errEl.textContent='Password must be at least 6 characters.';errEl.style.display='block';return;}
+  if(!email.includes('@')){errEl.textContent='Please enter a valid email.';errEl.style.display='block';return;}
+  var users=getUsers();
+  if(users.find(function(u){return u.email===email;})){errEl.textContent='Account with this email already exists.';errEl.style.display='block';return;}
+  var newUser={name:name,email:email,password:pass,joined:new Date().toLocaleDateString('en-IN',{month:'long',year:'numeric'})};
+  users.push(newUser);saveUsers(users);setCurrentUser(newUser);updateNavAuth();closeModal('signup');
+  document.getElementById('signupName').value='';document.getElementById('signupEmail').value='';document.getElementById('signupPass').value='';
+  showToast('Welcome to CraftByte, '+name+'!');
+}
+
+// OTP storage
+var _currentOtp = '';
+var _otpEmail = '';
+
+function generateOtp(){
+  return Math.floor(100000+Math.random()*900000).toString();
+}
+
+function sendOtpEmail(email, otp){
+  return emailjs.send(EMAILJS_SERVICE, EMAILJS_OTP_TEMPLATE, {
+    to_email: email,
+    otp_code: otp
+  }, EMAILJS_PUBLIC_KEY)
+  .then(function(r){ return {id: r.status === 200 ? 'ok' : null}; });
+}
+
+function showOtpFallback(otp){
+  // Show OTP on screen if email fails (Resend free plan restriction)
+  var el = document.getElementById('otpFallbackMsg');
+  if(el){ el.textContent = 'Email not supported on free plan. Your code is: '+otp; el.style.display='block'; }
+}
+
+function sendResetCode(){
+  var email=document.getElementById('forgotEmail').value.trim();
+  if(!email||!email.includes('@')){showToast('Please enter a valid email');return;}
+  var users=getUsers();
+  if(!users.find(function(u){return u.email===email;})){
+    showToast('No account found with this email');return;
+  }
+  var btn=document.querySelector('#forgotStep1 .btn-gold');
+  btn.textContent='Sending...';
+  btn.disabled=true;
+  _currentOtp=generateOtp();
+  _otpEmail=email;
+  sendOtpEmail(email,_currentOtp)
+    .then(function(d){
+      btn.textContent='Send Reset Code';
+      btn.disabled=false;
+      document.getElementById('forgotEmailDisplay').textContent=email;
+      document.getElementById('forgotStep1').style.display='none';
+      document.getElementById('forgotStep2').style.display='block';
+      document.querySelectorAll('.otp-box')[0].focus();
+      // Check if Resend succeeded (has id) or failed
+      if(d.id){
+        showToast('Code sent to '+email+' - check your inbox!');
+        var el=document.getElementById('otpFallbackMsg');
+        if(el)el.style.display='none';
+      } else {
+        // Resend free plan restriction - show OTP on screen instead
+        showOtpFallback(_currentOtp);
+        showToast('Email restricted - code shown below');
+      }
+    })
+    .catch(function(){
+      btn.textContent='Send Reset Code';
+      btn.disabled=false;
+      // Still proceed - show OTP on screen as fallback
+      document.getElementById('forgotEmailDisplay').textContent=email;
+      document.getElementById('forgotStep1').style.display='none';
+      document.getElementById('forgotStep2').style.display='block';
+      document.querySelectorAll('.otp-box')[0].focus();
+      showOtpFallback(_currentOtp);
+      showToast('Email restricted - code shown below');
+    });
+}
+
+function otpMove(input,idx){
+  input.value=input.value.replace(/\D/g,'');
+  var boxes=document.querySelectorAll('.otp-box');
+  if(input.value&&idx<5)boxes[idx+1].focus();
+}
+
+function verifyOtp(){
+  var code=Array.from(document.querySelectorAll('.otp-box')).map(function(b){return b.value;}).join('');
+  if(code.length<6){showToast('Please enter the full 6-digit code');return;}
+  if(code!==_currentOtp){
+    showToast('Incorrect code. Please try again.');
+    document.querySelectorAll('.otp-box').forEach(function(b){b.value='';});
+    document.querySelectorAll('.otp-box')[0].focus();
+    return;
+  }
+  document.getElementById('forgotStep2').style.display='none';
+  document.getElementById('forgotStep3').style.display='block';
+}
+
+function resendCode(){
+  if(!_otpEmail){showToast('Please go back and enter your email');return;}
+  _currentOtp=generateOtp();
+  document.querySelectorAll('.otp-box').forEach(function(b){b.value='';});
+  sendOtpEmail(_otpEmail,_currentOtp)
+    .then(function(d){
+      if(d.success){showToast('New code sent to '+_otpEmail);}
+      else{showToast('Failed to resend. Try again.');}
+    })
+    .catch(function(){showToast('Failed to resend. Try again.');});
+  document.querySelectorAll('.otp-box')[0].focus();
+}
+
+function checkStrength(val){
+  var fill=document.getElementById('strengthFill'),label=document.getElementById('strengthLabel');
+  var score=0;
+  if(val.length>=8)score++;if(/[A-Z]/.test(val))score++;if(/[0-9]/.test(val))score++;if(/[^a-zA-Z0-9]/.test(val))score++;
+  var c=[{w:'0%',col:'',t:''},{w:'25%',col:'#e04a4a',t:'Weak'},{w:'50%',col:'#e08a4a',t:'Fair'},{w:'75%',col:'#c9a84c',t:'Good'},{w:'100%',col:'#4ace84',t:'Strong'}];
+  fill.style.width=c[score].w;fill.style.background=c[score].col;label.textContent=c[score].t;label.style.color=c[score].col;
+}
+
+function resetPassword(){
+  var p1=document.getElementById('newPass').value,p2=document.getElementById('confirmPass').value;
+  if(p1.length<8){showToast('Password must be at least 8 characters');return;}
+  if(p1!==p2){showToast('Passwords do not match');return;}
+  // Actually save the new password
+  if(_otpEmail){
+    var users=getUsers();
+    var idx=users.findIndex(function(u){return u.email===_otpEmail;});
+    if(idx>-1){
+      users[idx].password=p1;
+      saveUsers(users);
+      // update current session if this user is logged in
+      var cur=getCurrentUser();
+      if(cur&&cur.email===_otpEmail){setCurrentUser(users[idx]);}
+    }
+  }
+  _currentOtp='';
+  _otpEmail='';
+  document.getElementById('forgotStep3').style.display='none';
+  document.getElementById('forgotStep4').style.display='block';
+}
+
+function showToast(msg){
+  var t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2800);
+}
+
+function toggleMobileMenu(){
+  var menu=document.getElementById('mobileMenu');
+  var btn=document.getElementById('hamburgerBtn');
+  var isOpen=menu.classList.toggle('open');
+  btn.classList.toggle('open',isOpen);
+  updateMobileMenuAuth();
+}
+
+function closeMobileMenu(){
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('hamburgerBtn').classList.remove('open');
+}
+
+function mobileNav(page,filter){
+  closeMobileMenu();showPage(page);
+  if(filter){
+    setTimeout(function(){
+      if(filter==='products'){document.getElementById('products').scrollIntoView({behavior:'smooth'});}
+      else{
+        document.querySelectorAll('.filter-btn').forEach(function(b){if(b.textContent.toLowerCase().includes(filter)){setFilter(filter,b);}});
+        document.getElementById('products').scrollIntoView({behavior:'smooth'});
+      }
+    },100);
+  }
+  updateBottomNav(page);
+}
+
+function updateBottomNav(page){
+  ['bnavHome','bnavSearch','bnavCart','bnavProfile'].forEach(function(id){document.getElementById(id).classList.remove('active');});
+  if(page==='home')document.getElementById('bnavHome').classList.add('active');
+  if(page==='cart')document.getElementById('bnavCart').classList.add('active');
+  if(page==='profile')document.getElementById('bnavProfile').classList.add('active');
+}
+
+function focusMobileSearch(){
+  document.getElementById('bnavHome').classList.remove('active');
+  document.getElementById('bnavSearch').classList.add('active');
+  if(!document.getElementById('homePage').classList.contains('active')){showPage('home');}
+  document.getElementById('mobileSearchInput').focus();
+  document.getElementById('products').scrollIntoView({behavior:'smooth'});
+}
+
+function handleProfileNav(){
+  var user=getCurrentUser();
+  if(user){mobileNav('profile');}else{closeMobileMenu();openModal('login');}
+}
+
+function updateMobileMenuAuth(){
+  var user=getCurrentUser();
+  var el=document.getElementById('mobileMenuAuth');
+  if(user){
+    el.innerHTML='<div style="display:flex;align-items:center;gap:0.8rem;padding:0.5rem 1rem;width:100%;"><div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold-dark));display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#0a0a0a;">'+initials(user.name)+'</div><div><div style="font-size:14px;font-weight:500;">'+user.name+'</div><div style="font-size:12px;color:var(--muted);">'+user.email+'</div></div></div><a onclick="mobileNav(\'profile\')" style="width:100%;">My Profile &amp; Orders</a><a onclick="closeMobileMenu();logout();" style="color:#e04a4a;">Sign Out</a>';
+  }else{
+    el.innerHTML='<button class="nav-btn" style="flex:1;" onclick="closeMobileMenu();openModal(\'login\');">Sign In</button><button class="nav-btn gold" style="flex:1;" onclick="closeMobileMenu();openModal(\'signup\');">Join Free</button>';
+  }
+}
+
+document.querySelectorAll('.modal-overlay').forEach(function(o){
+  o.addEventListener('click',function(e){if(e.target===o)o.classList.remove('active');});
+});
+document.addEventListener('click',function(e){
+  var menu=document.getElementById('mobileMenu');
+  var btn=document.getElementById('hamburgerBtn');
+  if(menu&&menu.classList.contains('open')&&!menu.contains(e.target)&&!btn.contains(e.target)){closeMobileMenu();}
+});
+
+emailjs.init(EMAILJS_PUBLIC_KEY);
+updateNavAuth();
+renderProducts();
+</script>
+</body>
+</html>
